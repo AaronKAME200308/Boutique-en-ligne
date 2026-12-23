@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query
 from ..db import lire
+import os
 
 router = APIRouter(tags=["public"])
 
@@ -7,16 +8,15 @@ router = APIRouter(tags=["public"])
 @router.get("/produits")
 def produits(q: str = Query("", max_length=100), categorie: int | None = None,
              page: int = Query(1, ge=1, le=1000)):
-    return lire("""select a.id, a.nom, a.type, a.prix_vente from article a
+    base = os.environ["SUPABASE_URL"].rstrip("/") + "/storage/v1/object/public/catalogue/"
+    return lire("""select a.id, a.nom, a.type, a.prix_vente,
+          (select :base || i.chemin from image_article i
+           where i.article_id = a.id order by i.ordre limit 1) as image
+        from article a
         where a.statut = 'publie' and strpos(lower(a.nom), lower(:q)) > 0
           and (cast(:c as bigint) is null or exists (select 1 from article_categorie ac
                where ac.article_id = a.id and ac.categorie_id = :c))
-        order by a.id desc limit 20 offset :o""", q=q, c=categorie, o=(page - 1) * 20) \
-        if q else lire("""select a.id, a.nom, a.type, a.prix_vente from article a
-        where a.statut = 'publie'
-          and (cast(:c as bigint) is null or exists (select 1 from article_categorie ac
-               where ac.article_id = a.id and ac.categorie_id = :c))
-        order by a.id desc limit 20 offset :o""", c=categorie, o=(page - 1) * 20)
+        order by a.id desc limit 20 offset :o""", base=base, q=q, c=categorie, o=(page - 1) * 20)
 
 
 @router.get("/produits/{id}")

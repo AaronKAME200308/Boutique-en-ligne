@@ -4,22 +4,25 @@ import { motion } from "motion/react";
 import { api, supabase } from "../api";
 import { Connexion, type Agir } from "../Vues";
 import { Message } from "../ui";
+import { Chargement, Erreur, Garde, occuper, useEnLigne } from "../etats";
 
-const liens = [["", "Accueil"], ["articles", "Articles"], ["stocks", "Stocks"],
-  ["commandes", "Commandes"], ["paiements", "Paiements"], ["utilisateurs", "Utilisateurs"]];
+const liens = [["", "Accueil"], ["articles", "Articles"], ["categories", "Catégories"], 
+  ["stocks", "Stocks"], ["commandes", "Commandes"], ["paiements", "Paiements"], ["justificatifs", "Justificatifs"], ["livraisons", "Livraisons"],
+  ["sav", "SAV et avis"], ["promotions", "Promotions"], ["gestion", "Gestion"],
+  ["utilisateurs", "Utilisateurs"], ["reglages", "Réglages"]];
 
 export const useAgir = () => useOutletContext<Agir>();
 
 export default function AdminLayout() {
-  const [etat, setEtat] = useState<"attente" | "anonyme" | "refuse" | "ok">("attente");
+  const [etat, setEtat] = useState<"attente" | "anonyme" | "refuse" | "panne" | "ok">("attente");
   const [message, setMessage] = useState("");
   const { pathname } = useLocation();
+  const enLigne = useEnLigne();
 
   const agir: Agir = useCallback(async (action, succes) => {
     setMessage("");
     try {
-      await action();
-      if (succes) setMessage(succes);
+      if ((await occuper(action)) && succes) setMessage(succes);
     } catch (e) {
       setMessage((e as Error).message);
     }
@@ -29,12 +32,13 @@ export default function AdminLayout() {
     const { data } = supabase.auth.onAuthStateChange((_, session) => {
       if (!session) return setEtat("anonyme");
       // setTimeout : évite un blocage de supabase-js dans ce rappel
-      setTimeout(() => api("/admin/moi").then(() => setEtat("ok")).catch(() => setEtat("refuse")));
+      setTimeout(() => api("/admin/moi").then(() => setEtat("ok")).catch((e) => setEtat(e.status === 0 || e.status >= 500 ? "panne" : "refuse")));
     });
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => setMessage(""), [pathname]);
 
+  if (etat === "panne") return <Erreur type="serveur" reessayer={() => location.reload()} />;
   if (etat !== "ok") return (
     <main className="mx-auto max-w-md px-4 py-16">
       <p className="mb-8 flex items-center justify-center gap-2 text-lg font-extrabold">
@@ -42,10 +46,10 @@ export default function AdminLayout() {
         Administration
       </p>
       {message && <Message>{message}</Message>}
-      {etat === "attente" && <p className="text-center text-muted">Vérification…</p>}
+      {etat === "attente" && <Chargement texte="Vérification…" />}
       {etat === "anonyme" && <Connexion agir={agir} />}
       {etat === "refuse" && <div className="card text-center">
-        <p className="mb-5">Accès impossible avec ce compte, ou API indisponible.</p>
+        <p className="mb-5">Accès impossible avec ce compte.</p>
         <button className="btn-primary" onClick={() => supabase.auth.signOut()}>Changer de compte</button>
       </div>}
     </main>
@@ -53,7 +57,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen md:flex">
-      <aside className="border-b border-line bg-white p-4 md:sticky md:top-0 md:flex md:h-screen md:w-60 md:flex-col md:border-b-0 md:border-r">
+      <aside className="border-b border-line bg-white p-4 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto md:w-60 md:flex-col md:border-b-0 md:border-r">
         <p className="mb-4 flex items-center gap-2 px-3 text-lg font-extrabold tracking-tight md:mb-8 md:mt-2">
           <span aria-hidden className="size-3 rounded-sm bg-brand" />
           Ma boutique
@@ -74,7 +78,8 @@ export default function AdminLayout() {
         <div className="mx-auto max-w-5xl">
           {message && <Message>{message}</Message>}
           <motion.div key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-            <Outlet context={agir} />
+            {!enLigne && <Erreur type="horsligne" />}
+            <div hidden={!enLigne}><Garde><Outlet context={agir} /></Garde></div>
           </motion.div>
         </div>
       </main>

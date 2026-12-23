@@ -52,7 +52,7 @@ export function Connexion({ agir }: { agir: Agir }) {
   });
   return (
     <section className="card mx-auto max-w-sm">
-      <h2 className="text-2xl font-extrabold tracking-tight">Connexion</h2>
+      <h2 className="font-display text-3xl font-semibold">Connexion</h2>
       <p className="mb-6 mt-1 text-sm text-muted">Accédez à votre compte ou créez-en un.</p>
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); valider(false); }}>
         <Champ label="E-mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

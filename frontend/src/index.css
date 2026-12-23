@@ -1,34 +1,60 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
+/* Palette Pearl Mauve : #D8BFD8 et #FDFCFB, plus un prune foncé pour la lisibilité */
 @theme {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --color-brand: #c8102e;
-  --color-brand-dark: #9e0c24;
-  --color-brand-soft: #fdf0f2;
-  --color-ink: #0a0a0a;
-  --color-muted: #5c5c5c;
-  --color-line: #e8e8e8;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --color-pearl: #fdfcfb;
+  --color-mauve: #d8bfd8;
+  --color-brand: #6e4570;
+  --color-brand-dark: #51304f;
+  --color-brand-soft: #f4ecf4;
+  --color-ink: #2a1b2e;
+  --color-muted: #685a6b;
+  --color-line: #eadfea;
 }
 
 @layer base {
   :root { color-scheme: light; }
-  body { @apply bg-white font-sans text-ink antialiased; }
+  body { @apply bg-pearl font-sans text-ink antialiased; }
   input, select {
-    @apply min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-base text-ink
-      transition-colors hover:border-neutral-500 focus:border-brand disabled:bg-neutral-100 disabled:text-muted;
+    @apply min-h-11 w-full rounded-lg border border-line bg-white px-3.5 text-base text-ink
+      transition-colors hover:border-brand focus:border-brand disabled:bg-brand-soft disabled:text-muted;
   }
   button {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-neutral-300
-      bg-white px-4 text-sm font-semibold text-ink transition hover:border-ink active:scale-[0.98]
-      disabled:cursor-not-allowed disabled:border-line disabled:bg-neutral-50 disabled:text-muted disabled:active:scale-100;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-mauve
+      bg-white px-5 text-sm font-semibold text-ink transition hover:border-brand active:scale-[0.98]
+      disabled:cursor-not-allowed disabled:border-line disabled:bg-brand-soft disabled:text-muted disabled:active:scale-100;
   }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
 }
 
 @layer components {
   .btn-primary:enabled { @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark; }
-  .btn-danger:enabled { @apply text-brand hover:border-brand hover:bg-brand-soft; }
-  .btn-link { @apply border-transparent px-2 text-muted underline-offset-4 hover:border-transparent hover:text-brand hover:underline; }
+  .btn-danger:enabled { @apply text-[#a32648] hover:border-[#a32648] hover:bg-brand-soft; }
+  .btn-link { @apply border-transparent bg-transparent px-2 text-muted underline-offset-4 hover:border-transparent hover:text-brand hover:underline; }
   .card { @apply rounded-2xl border border-line bg-white p-5 sm:p-6; }
+  .degrade { @apply bg-linear-to-b from-pearl to-mauve; }
+}
+
+@layer components {
+  .squelette { background: linear-gradient(100deg, #f4ecf4 30%, #fdfcfb 50%, #f4ecf4 70%) 0 0 / 200% 100%; animation: reflet 1.4s linear infinite; }
+  .arc { transform-origin: 50% 50%; animation: tour 1.4s linear infinite; }
+  button[aria-busy="true"] { pointer-events: none; }
+  button[aria-busy="true"]::after {
+    content: ""; width: 1.25rem; height: 1.25rem; margin-left: 0.5rem; flex: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b485b6' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M12 2a10 10 0 0 1 0 20'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 12 12' to='360 12 12' dur='1s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M12 18a6 6 0 0 1 0-12'%3E%3CanimateTransform attributeName='transform' type='rotate' from='360 12 12' to='0 12 12' dur='0.8s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .traversee { animation: traversee 14s linear both; }
+}
+@keyframes reflet { to { background-position: -200% 0; } }
+@keyframes tour { to { transform: rotate(360deg); } }
+@keyframes traversee {
+  from { transform: translateX(-65%); opacity: 0; }
+  12%, 88% { opacity: 1; }
+  to { transform: translateX(65%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .squelette, .arc, .traversee { animation: none; }
 }

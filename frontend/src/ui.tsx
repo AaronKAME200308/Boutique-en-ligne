@@ -6,8 +6,8 @@ export const fcfa = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
 export function Titre({ children, sous }: { children: ReactNode; sous?: string }) {
   return (
     <header className="mb-8">
-      <span aria-hidden className="mb-3 block h-1 w-8 rounded-full bg-brand" />
-      <h1 className="text-3xl font-extrabold tracking-tight">{children}</h1>
+      <span aria-hidden className="mb-3 block h-px w-12 bg-brand" />
+      <h1 className="font-display text-4xl font-semibold">{children}</h1>
       {sous && <p className="mt-1 text-sm text-muted">{sous}</p>}
     </header>
   );
@@ -40,7 +40,7 @@ const libelles: Record<string, string> = {
 export function Statut({ valeur }: { valeur: string }) {
   const ton = ["en_attente", "non_paye"].includes(valeur) ? "bg-brand-soft text-brand-dark"
     : ["annulee", "archive", "brouillon"].includes(valeur) ? "bg-neutral-100 text-muted"
-    : "bg-ink text-white";
+    : "bg-mauve text-ink";
   return (
     <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${ton}`}>
       {libelles[valeur] ?? valeur.replaceAll("_", " ")}

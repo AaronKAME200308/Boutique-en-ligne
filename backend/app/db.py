@@ -12,7 +12,7 @@ def lire(sql, **p):
         return [dict(r) for r in c.execute(text(sql), p).mappings()]
 
 
-def un(c, sql, **p):
+def un(c, sql, /, **p):
     """Une ligne dans la transaction en cours, sinon 404."""
     r = c.execute(text(sql), p).mappings().first()
     if not r:

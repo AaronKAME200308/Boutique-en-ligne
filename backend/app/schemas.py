@@ -11,13 +11,13 @@ class Strict(BaseModel):
 
 
 class Article(Strict):
-    reference: Nom
     nom: Nom
     description: str | None = Field(None, max_length=5000)
     type: Literal["produit", "service"] = "produit"
     prix_achat: Montant | None = None
     prix_vente: Montant
     statut: Literal["brouillon", "publie", "archive"] = "brouillon"
+    categorie_id: int | None = None  # sert au préfixe de la référence
 
 
 class ArticleModif(Strict):

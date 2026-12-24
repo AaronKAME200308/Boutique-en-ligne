@@ -3,6 +3,7 @@ from pydantic import Field
 from sqlalchemy import text
 
 from ..db import auditer, engine, lire, un
+from ..numerotation import code_variante
 from ..schemas import Montant, Nom, Strict
 from ..securite import permission
 
@@ -19,7 +20,6 @@ class Valeur(Strict):
 
 
 class Variante(Strict):
-    sku: Nom
     prix_vente: Montant | None = None  # vide = prix de l'article
     prix_achat: Montant | None = None
     valeurs: list[int] = Field(min_length=1, max_length=5)  # ids de valeur_attribut
@@ -66,7 +66,7 @@ def creer(id: int, x: Variante, uid=Depends(permission("catalogue", "creer"))):
     with engine.begin() as c:
         v = un(c, """insert into variante_article (article_id, sku, prix_vente, prix_achat)
             values (:a, :sku, :pv, :pa) returning *""",
-               a=id, sku=x.sku, pv=x.prix_vente, pa=x.prix_achat)
+               a=id, sku=code_variante(c, id, x.valeurs), pv=x.prix_vente, pa=x.prix_achat)
         for valeur in x.valeurs:
             # Deux valeurs d'un même attribut sont refusées par la clé primaire (409)
             un(c, """insert into variante_attribut (variante_id, attribut_id, valeur_id)

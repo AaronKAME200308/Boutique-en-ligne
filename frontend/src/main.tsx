@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { MotionConfig } from "motion/react";
 import App from "./App";
-import { Adresses, Catalogue, Commandes, Login, Missions, Panier, Produit } from "./boutique/Pages";
+import { Adresses, Catalogue, Commandes, Login, Missions, Panier } from "./boutique/Pages";
 import AdminLayout from "./admin/Layout";
 import { Accueil, Commandes as AdminCommandes, Paiements, Utilisateurs } from "./admin/Pages";
 import { Justificatifs } from "./admin/Modules";
@@ -22,6 +22,7 @@ import { Roles } from "./admin/reglages/Roles";
 import { Contenu } from "./admin/reglages/Contenu";
 import { Taxes } from "./admin/reglages/Taxes";
 import { Journal } from "./admin/reglages/Journal";
+import { Produit } from "./boutique/ProduitDetail";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(

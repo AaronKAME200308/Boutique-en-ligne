@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import text
+
 from ..db import auditer, engine, lire, un
+from ..numerotation import reference_article
 from ..schemas import Article, ArticleModif, Categorie
 from ..securite import permission
 
@@ -14,10 +16,17 @@ def lister(page: int = Query(1, ge=1, le=10_000), uid=Depends(permission("catalo
 
 @router.post("/articles", status_code=201)
 def creer(a: Article, uid=Depends(permission("catalogue", "creer"))):
+    champs = a.model_dump()
+    categorie_id = champs.pop("categorie_id")
     with engine.begin() as c:
+        categorie = un(c, "select nom from categorie where id = :i", i=categorie_id)["nom"] \
+            if categorie_id else None
         r = un(c, """insert into article (reference, nom, description, type, prix_achat, prix_vente, statut)
             values (:reference, :nom, :description, :type, :prix_achat, :prix_vente, :statut)
-            returning *""", **a.model_dump())
+            returning *""", reference=reference_article(c, categorie), **champs)
+        if categorie_id:
+            c.execute(text("insert into article_categorie values (:a, :c)"),
+                      {"a": r["id"], "c": categorie_id})
         auditer(c, uid, "article.creer", r["id"])
     return r
 

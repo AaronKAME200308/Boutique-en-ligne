@@ -29,6 +29,7 @@ from app.admin import (
     categories_crud,
     stock_crud,
     reglages_crud,
+    declinaisons,
 )
 from app.routes import router as boutique
 
@@ -137,11 +138,12 @@ for module in (
     categories_crud,
     stock_crud,
     reglages_crud,
+    declinaisons,
 ):
     app.include_router(module.router, prefix=PREFIXE_ADMIN)
 
 # --- Routes publiques et clients ---------------------------------------------
 
 app.include_router(boutique)
-for routeur in (images.public, variantes.public, paiements_suivi.client):
+for routeur in (images.public, variantes.public, paiements_suivi.client, declinaisons.public):
     app.include_router(routeur, prefix=PREFIXE_API)

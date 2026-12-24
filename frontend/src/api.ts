@@ -7,7 +7,12 @@ export const supabase = createClient(
 const BASE = (import.meta.env.VITE_API_URL || "http://localhost:8000") + "/api/v1";
 
 export class ErreurApi extends Error {
-  constructor(message: string, public status: number) { super(message); }
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
 }
 
 export async function api<T = any>(path: string, method = "GET", body?: unknown): Promise<T> {

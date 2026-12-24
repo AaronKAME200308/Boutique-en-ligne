@@ -5,13 +5,23 @@ import { MotionConfig } from "motion/react";
 import App from "./App";
 import { Adresses, Catalogue, Commandes, Login, Missions, Panier, Produit } from "./boutique/Pages";
 import AdminLayout from "./admin/Layout";
-import { Accueil, Commandes as AdminCommandes, Paiements, Stocks, Utilisateurs } from "./admin/Pages";
-import { Categories, Justificatifs, Promotions, Reglages, Sav } from "./admin/Modules";
+import { Accueil, Commandes as AdminCommandes, Paiements, Utilisateurs } from "./admin/Pages";
+import { Justificatifs } from "./admin/Modules";
 import { Erreur, Garde, Ouverture } from "./etats";
 import { ListeProduits } from "./admin/produits/Liste";
 import { FicheProduit } from "./admin/produits/Fiche";
 import { Livraisons } from "./admin/livraisons/Page";
 import { Gestion } from "./admin/gestion/Page";
+import { Sav } from "./admin/sav/Page";
+import { Promotions } from "./admin/promotions/Page";
+import { Categories } from "./admin/categories/Page";
+import { Stocks } from "./admin/stocks/Page";
+import { ReglagesAccueil } from "./admin/reglages/Accueil";
+import { Boutique } from "./admin/reglages/Boutique";
+import { Roles } from "./admin/reglages/Roles";
+import { Contenu } from "./admin/reglages/Contenu";
+import { Taxes } from "./admin/reglages/Taxes";
+import { Journal } from "./admin/reglages/Journal";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
@@ -44,7 +54,12 @@ createRoot(document.getElementById("root")!).render(
             <Route path="promotions" element={<Promotions />} />
             <Route path="gestion" element={<Gestion />} />
             <Route path="utilisateurs" element={<Utilisateurs />} />
-            <Route path="reglages" element={<Reglages />} />
+            <Route path="reglages" element={<ReglagesAccueil />} />
+            <Route path="reglages/boutique" element={<Boutique />} />
+            <Route path="reglages/roles" element={<Roles />} />
+            <Route path="reglages/contenu" element={<Contenu />} />
+            <Route path="reglages/taxes" element={<Taxes />} />
+            <Route path="reglages/journal" element={<Journal />} />
             <Route path="*" element={<Erreur type="introuvable" />} />
           </Route>
         </Routes>

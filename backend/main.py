@@ -24,8 +24,14 @@ from app.admin import (
     produits,
     livraisons_crud,
     gestion_crud,
+    sav_crud,
+    promotions_crud,
+    categories_crud,
+    stock_crud,
+    reglages_crud,
 )
 from app.routes import router as boutique
+
 
 # --- Configuration -----------------------------------------------------------
 
@@ -126,6 +132,11 @@ for module in (
     produits,
     livraisons_crud,
     gestion_crud,
+    sav_crud,
+    promotions_crud,
+    categories_crud,
+    stock_crud,
+    reglages_crud,
 ):
     app.include_router(module.router, prefix=PREFIXE_ADMIN)
 
